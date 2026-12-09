@@ -1,0 +1,2 @@
+Read DEPLOY_GUIDE.txt for the new Render + TiDB + Brevo deployment.
+README_LOCAL.md contains the original local setup instructions.

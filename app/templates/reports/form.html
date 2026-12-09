@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit report' if report else 'New report' }}{% endblock %}
+{% block content %}
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow dark-eyebrow">HELP YOUR COMMUNITY</span>
+      <h1>{{ 'Edit your report' if report else 'Report an item' }}</h1>
+      <p>Fill in the details so others can find a reliable match.</p>
+    </div>
+  </section>
+  <div class="container content-spacing">
+    <div class="form-layout">
+      <form
+        class="form-panel stack-form"
+        action="{{ url_for('reports.edit', report_id=report.id) if report else url_for('reports.create') }}"
+        method="post"
+        enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+          <h2>Item information</h2>
+          <p class="section-note">Fields marked * are required.</p>
+        </div>
+        <fieldset class="choice-field">
+          <legend>What happened? *</legend>
+          <div class="choice-grid">
+            <label class="radio-card">
+              <input
+                type="radio"
+                name="kind"
+                value="lost"
+                {% if request.form.get('kind', report.kind if report else 'lost') == 'lost' %}checked{% endif %}
+                {% if report %}disabled{% endif %}>
+              <span>☐ <strong>I lost something</strong><small>Looking for my item</small></span>
+            </label>
+            <label class="radio-card">
+              <input
+                type="radio"
+                name="kind"
+                value="found"
+                {% if request.form.get('kind', report.kind if report else 'lost') == 'found' %}checked{% endif %}
+                {% if report %}disabled{% endif %}>
+              <span>✦ <strong>I found something</strong><small>Helping return it</small></span>
+            </label>
+          </div>
+          {% if report %}<input type="hidden" name="kind" value="{{ report.kind }}">{% endif %}
+        </fieldset>
+        <label>
+          Item name *
+          <input
+            name="title"
+            maxlength="120"
+            minlength="3"
+            placeholder="e.g. Black leather wallet"
+            value="{{ request.form.get('title', report.title if report else '') }}"
+            required>
+        </label>
+        <label>
+          Category *
+          <select name="category" required>
+            <option value="">Select a category</option>
+            {% for category in categories %}
+              <option value="{{ category }}" {% if request.form.get('category', report.category if report else '') == category %}selected{% endif %}>
+                {{ category }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Description *
+          <textarea name="description" minlength="10" maxlength="2000" rows="5" placeholder="What does it look like? Brand, color, identifying details..." required>{{ request.form.get('description', report.description if report else '') }}</textarea>
+        </label>
+        <div class="two-cols">
+          <label>
+            Campus location *
+            <input
+              name="location"
+              maxlength="140"
+              minlength="2"
+              placeholder="e.g. Main Library"
+              value="{{ request.form.get('location', report.location if report else '') }}"
+              required>
+          </label>
+          <label>
+            Date lost / found *
+            <input
+              name="item_date"
+              type="date"
+              max="{{ today }}"
+              value="{{ request.form.get('item_date', report.item_date if report else '') }}"
+              required>
+          </label>
+        </div>
+        <label>
+          Photo
+          <span class="label-muted">(optional; JPG, PNG or WEBP)</span>
+          <input
+            name="photo"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            class="file-input">
+          <span class="field-help">A clear item photo helps. Avoid showing personal information or claim evidence.</span>
+        </label>
+        {% if report and report.photo_filename %}
+          <img
+            class="form-preview"
+            src="{{ url_for('reports.public_photo', report_id=report.id) }}"
+            alt="Existing report photo">
+        {% endif %}
+        <div class="form-buttons">
+          <button class="btn btn-primary btn-large" type="submit">{{ 'Save changes' if report else 'Publish report' }} ↗</button>
+          <a class="btn btn-outline" href="{{ url_for('reports.detail', report_id=report.id) if report else url_for('reports.browse') }}">
+            Cancel
+          </a>
+        </div>
+      </form>
+      <aside class="help-card">
+        <div class="help-icon">
+          ✧
+        </div>
+        <h3>Tips for a great report</h3>
+        <p>Accurate details make it easier for others to identify your item.</p>
+        <ul>
+          <li>Use a specific, recognizable item name.</li>
+          <li>Include the location and the closest possible date.</li>
+          <li>Describe the item clearly without sharing confidential identifying information.</li>
+          <li>Check your notifications for matches and claims.</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+{% endblock %}

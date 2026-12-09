@@ -1,0 +1,66 @@
+FINDIT: RENDER + TIDB CLOUD + BREVO
+==================================
+This guide replaces the previous hosting instructions. Free plans and signup
+eligibility may change; verify them before entering payment details. No paid
+service is required by the code. Live cloud integration has not been tested.
+
+1. GitHub: extract the ZIP, create a private repository named FindIt, and upload
+   the CONTENTS of the extracted folder (including hidden .gitignore and
+   .env.example). Never upload .env, real passwords or API keys.
+2. TiDB Cloud: create a Starter/free eligible cluster. In its SQL editor run:
+       CREATE DATABASE IF NOT EXISTS findit;
+   Open Connect, select public connection and Python/PyMySQL. Copy the host,
+   port (usually 4000), full username (including any prefix), and password.
+   Use the connection access settings required by TiDB. TLS is enabled by the
+   deployment config using the system trusted CA store; if the provider needs
+   a separate CA, configure it before deployment. Do not disable verification.
+   The app creates tables automatically; do not run the old local MySQL user
+   creation script. This creates a fresh database, not a migration of old data.
+3. Brevo: create a free account, verify a sender under Senders/Domains, and
+   create an API key under SMTP & API. Use the HTTPS API key, NOT an SMTP key.
+   If Brevo requires domain authentication or account approval, complete it;
+   a free personal sender is not guaranteed to be accepted. Check daily limits.
+4. Render: New > Blueprint, connect the GitHub repo, select render.yaml.
+   Select the free instance. Fill in the requested secret settings:
+       MYSQL_HOST = host from TiDB Connect
+       MYSQL_USER = full username from TiDB Connect
+       MYSQL_PASSWORD = actual database password
+       BREVO_API_KEY = actual API key
+       MAIL_FROM = verified sender email
+       ALLOWED_STUDENT_EMAIL_DOMAINS = your actual student email domain(s)
+   Example domain only: student.example.edu. For testing with Gmail use
+   gmail.com temporarily; this permits ANY Gmail user to register.
+   MYSQL_PORT defaults to 4000 and MYSQL_DATABASE to findit. Change if needed.
+   Render generates SECRET_KEY; keep it stable. No DATABASE_URL is needed.
+   Alternatively create a Python Web Service manually using the build/start
+   commands and ALL environment variables from render.yaml. Generate a secret
+   locally with python -c "import secrets; print(secrets.token_hex(32))".
+5. Deploy, inspect logs, open the HTTPS onrender.com URL. Register with an
+   allowed address, check inbox/spam, click the verification link and log in.
+   The free host may sleep and take time to wake. Resend after 60 seconds.
+6. Admin: add ADMIN_EMAIL, ADMIN_NAME, ADMIN_PASSWORD to Render environment,
+   using a unique strong password and your own address. Redeploy. Once created,
+   remove ADMIN_PASSWORD (and optionally the other ADMIN settings). Redeploy.
+   Do not use VERIFY_EMAILS or PROMOTE_ADMIN_EMAILS to bypass verification.
+7. Test lost/found reports, photo uploads, claims, evidence permissions,
+   messaging, notifications, and admin actions. Restart and verify photos remain.
+   Photos are compressed and stored in TiDB, consuming database quota. Back up
+   data regularly. The original project has link verification and resend, not
+   password reset or OTP; those are not added in this deployment-only revision.
+8. If errors occur: check Render logs, TiDB credentials/TLS/network access,
+   Brevo sender approval/API key/quota, and the allowed student domain.
+   Never post secret values in screenshots. No live account setup was performed.
+
+Local development: see README_LOCAL.md for the original local documentation.
+The original SQL files are retained for reference; ORM creates the additional
+stored_images table automatically when AUTO_CREATE_TABLES=true.
+
+REVIEW UPDATE
+Images are stored as compressed WebP in TiDB (maximum 1200 pixels per side,
+1 MiB stored size; 6 MiB total request limit). Replacing a report image removes
+its previous database image. Evidence responses are private and not cached.
+For an existing database created with the older BLOB schema, back up first and
+run ALTER TABLE stored_images MODIFY content MEDIUMBLOB NOT NULL; if needed.
+Fresh databases use MEDIUMBLOB automatically. Existing local files are not
+migrated automatically. GitHub Actions runs the test suite on every push;
+check the Actions tab and resolve any failures before deploying to Render.

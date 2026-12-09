@@ -1,0 +1,8 @@
+Static review: image storage type, compression, replacement cleanup, private
+cache headers, email length validation, Unicode CSRF handling, redirect control
+characters, storage mode validation. Existing frontend and features retained.
+Added upload regression tests and GitHub Actions workflow. Python compilation
+and archive integrity checked. Runtime pytest blocked: Flask is not installed
+and package installation failed (no available package versions in environment).
+Live TiDB, Brevo, Render and browser testing not performed. Free quotas and
+sender approval not verified. No claim of complete absence of bugs.

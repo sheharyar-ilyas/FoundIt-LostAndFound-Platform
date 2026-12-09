@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow dark-eyebrow">YOUR UPDATES</span>
+      <h1>Notifications</h1>
+      <p>Important news about your items, claims and conversations.</p>
+    </div>
+  </section>
+  <section class="container content-spacing">
+    <div class="notifications-header">
+      <h2>All updates</h2>
+      {% if unread_notifications %}
+        <form method="post" action="{{ url_for('notifications.read_all') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline" type="submit">Mark all as read</button>
+        </form>
+      {% endif %}
+    </div>
+    <div class="notification-list">
+      {% for n in notices %}
+        <form
+          action="{{ url_for('notifications.read', notification_id=n.id) }}"
+          method="post"
+          class="notification-row {% if not n.is_read %}unread{% endif %}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="notice-circle">
+            {% if n.is_read %}
+              ✓
+            {% else %}
+              ●
+            {% endif %}
+          </div>
+          <div>
+            <h3>{{ n.title }}</h3>
+            <p>{{ n.body }}</p>
+            <small>{{ n.created_at.strftime('%d %b %Y · %H:%M') }}</small>
+          </div>
+          <button class="btn btn-ghost" type="submit">{{ 'Open ↗' if n.link else 'Mark read' }}</button>
+        </form>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">
+            ✧
+          </div>
+          <h3>You're all caught up</h3>
+          <p>You'll see updates about your items and claims here.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Claim #{{ claim.id }}{% endblock %}
+{% block content %}
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow dark-eyebrow">OWNERSHIP CLAIM #{{ claim.id }}</span>
+      <h1>Claim details</h1>
+      <p>Keep track of the review and communicate safely.</p>
+    </div>
+  </section>
+  <section class="container content-spacing">
+    <div class="detail-layout">
+      <div>
+        <div class="detail-panel">
+          <div class="item-top">
+            <span class="overline">{{ claim.report.category }}</span>
+            <span class="status status-{{ claim.status }}">{{ claim.status|capitalize }}</span>
+          </div>
+          <h2><a href="{{ url_for('reports.detail', report_id=claim.report_id) }}">{{ claim.report.title }} ↗</a></h2>
+          <p class="section-note">Found in {{ claim.report.location }} · {{ claim.report.item_date.strftime('%d %b %Y') }}</p>
+          <hr class="soft-rule">
+          <h3>Ownership explanation</h3>
+          <p class="readable-text">{{ claim.explanation }}</p>
+          {% if claim.evidence_filename %}
+            <h3>Private supporting evidence</h3>
+            <img
+              class="claim-evidence"
+              src="{{ url_for('claims.evidence', claim_id=claim.id) }}"
+              alt="Private ownership evidence">
+          {% endif %}
+          <div class="claim-meta">
+            Submitted
+            {{ claim.created_at.strftime('%d %B %Y, %H:%M') }}
+          </div>
+        </div>
+        {% if claim.reviewed_at %}
+          <div class="detail-panel">
+            <h3>Administrator decision</h3>
+            <p><span class="status status-{{ claim.status }}">{{ claim.status|capitalize }}</span> · {{ claim.reviewed_at.strftime('%d %b %Y') }}</p>
+            {% if claim.admin_note %}<p class="readable-text">{{ claim.admin_note }}</p>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+      <aside class="detail-sidebar">
+        <div class="sidebar-panel">
+          <h3>Next steps</h3>
+          {% if claim.status == 'pending' %}
+            <p>Waiting for an administrator to review the evidence.</p>
+          {% elif claim.status == 'approved' %}
+            <p>Ownership approved! Arrange a safe handover with the finder.</p>
+          {% else %}
+            <p>This ownership claim was rejected. Messaging has been disabled for this claim.</p>
+          {% endif %}
+          {% if current_user.id in [claim.claimant_id, claim.report.author_id] %}
+            <a class="btn btn-primary btn-block" href="{{ url_for('messages.thread', claim_id=claim.id) }}">Private messages ↗</a>
+          {% endif %}
+          {% if current_user.is_admin and claim.status == 'pending' %}
+            <a class="btn btn-outline btn-block" href="{{ url_for('admin.dashboard') }}">Review in admin panel</a>
+          {% endif %}
+        </div>
+      </aside>
+    </div>
+  </section>
+{% endblock %}

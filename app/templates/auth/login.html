@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Welcome back{% endblock %}
+{% block content %}
+  <section class="form-page container">
+    <div class="auth-panel">
+      <div class="form-intro">
+        <span class="eyebrow dark-eyebrow">GOOD TO SEE YOU AGAIN</span>
+        <h1>Welcome back</h1>
+        <p>Log in to manage your reports and stay updated.</p>
+      </div>
+      <form method="post" class="stack-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next or '' }}">
+        <label>
+          Student email
+          <input
+            name="email"
+            type="email"
+            maxlength="254"
+            autocomplete="email"
+            value="{{ request.form.get('email', '') }}"
+            placeholder="name@university.edu"
+            required>
+        </label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primary btn-block" type="submit">Log in ↗</button>
+      </form>
+      <p class="form-after">New to FindIt? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    </div>
+  </section>
+{% endblock %}

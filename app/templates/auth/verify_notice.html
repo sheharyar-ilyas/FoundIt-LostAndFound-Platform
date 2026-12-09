@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Verify your email{% endblock %}
+{% block content %}
+  <section class="form-page container">
+    <div class="auth-panel center-text">
+      <div class="big-symbol">
+        ✉
+      </div>
+      <h1>Check your student inbox</h1>
+      <p>We sent a verification link to <strong>{{ current_user.email }}</strong>. Your account is not active until you open the link.</p>
+      <p class="field-help">Verification links expire after 24 hours. In local development using MAIL_MODE=console, check the Flask terminal for the link.</p>
+      <form method="post" action="{{ url_for('auth.resend_verification') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-primary" type="submit">Send another link</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

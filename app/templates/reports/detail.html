@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% from '_components.html' import report_card %}
+{% block title %}{{ report.title }}{% endblock %}
+{% block content %}
+  <section class="container content-spacing">
+    <div class="breadcrumbs">
+      <a href="{{ url_for('reports.browse') }}">All items</a>
+      <span>/</span>
+      <span>{{ report.category }}</span>
+      <span>/</span>
+      <span>{{ report.title }}</span>
+    </div>
+    <div class="detail-layout">
+      <div>
+        <div class="detail-photo">
+          {% if report.photo_filename %}
+            <img src="{{ url_for('reports.public_photo', report_id=report.id) }}" alt="Photo of {{ report.title }}">
+          {% else %}
+            <img src="{{ url_for('static', filename='images/item-placeholder.svg') }}" alt="No photo uploaded">
+          {% endif %}
+        </div>
+        <div class="detail-panel">
+          <div class="item-top">
+            <span class="pill {% if report.kind == 'lost' %}pill-lost{% else %}pill-found{% endif %}">
+              {{ report.kind|capitalize }}
+              item
+            </span>
+            <span class="status status-{{ report.status }}">{{ report.status|capitalize }}</span>
+          </div>
+          <h1>{{ report.title }}</h1>
+          <p class="detail-description">{{ report.description }}</p>
+          <div class="info-grid">
+            <div>
+              <span>Category</span>
+              <strong>{{ report.category }}</strong>
+            </div>
+            <div>
+              <span>Location</span>
+              <strong>{{ report.location }}</strong>
+            </div>
+            <div>
+              <span>Date {{ 'lost' if report.kind == 'lost' else 'found' }}</span>
+              <strong>{{ report.item_date.strftime('%d %B %Y') }}</strong>
+            </div>
+            <div>
+              <span>Reported</span>
+              <strong>{{ report.created_at.strftime('%d %B %Y') }}</strong>
+            </div>
+          </div>
+        </div>
+        {% if history %}
+          <div class="detail-panel">
+            <h2>Status history</h2>
+            <ol class="timeline">
+              {% for event in history %}
+                <li>
+                  <strong>{{ event.new_status|capitalize }}</strong>
+                  <span>{{ event.created_at.strftime('%d %b %Y, %H:%M') }} — {{ event.note or 'Status updated' }}</span>
+                </li>
+              {% endfor %}
+            </ol>
+          </div>
+        {% endif %}
+      </div>
+      <aside class="detail-sidebar">
+        <div class="sidebar-panel">
+          <span class="eyebrow dark-eyebrow">NEXT STEPS</span>
+          <h2>Can you help?</h2>
+          <p>This report was created by a verified campus member. Personal contact details stay private.</p>
+          {% if current_user.is_authenticated and current_user.id == report.author_id %}
+            <p class="subtle-text">You posted this report.</p>
+            {% if report.status in ['open','claimed'] %}
+              <a class="btn btn-primary btn-block" href="{{ url_for('reports.edit', report_id=report.id) }}">Edit report</a>
+            {% endif %}
+            {% if report.status == 'open' %}
+              <form
+                method="post"
+                action="{{ url_for('reports.update_status', report_id=report.id) }}"
+                data-confirm="Close this report? It will be hidden from search until reopened.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="close">
+                <button class="btn btn-outline btn-block" type="submit">Close report</button>
+              </form>
+            {% elif report.status == 'closed' %}
+              <form method="post" action="{{ url_for('reports.update_status', report_id=report.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="reopen">
+                <button class="btn btn-primary btn-block" type="submit">Reopen report</button>
+              </form>
+            {% endif %}
+            <a class="text-link" href="{{ url_for('claims.mine') }}">View received claims →</a>
+          {% elif report.kind == 'found' and report.status in ['open','claimed'] %}
+            {% if own_claim %}
+              <a class="btn btn-primary btn-block" href="{{ url_for('claims.detail', claim_id=own_claim.id) }}">
+                View your claim
+              </a>
+            {% elif current_user.is_authenticated and current_user.is_verified %}
+              <a class="btn btn-primary btn-block" href="{{ url_for('claims.create', report_id=report.id) }}">
+                This is my item ↗
+              </a>
+            {% else %}
+              <a class="btn btn-primary btn-block" href="{{ url_for('auth.login', next=request.path) }}">Log in to claim</a>
+            {% endif %}
+          {% else %}
+            <p class="notice-inline">{{ 'This item has been returned or the report is closed.' if report.status in ['closed','returned'] else 'Check the matching reports below to look for this item.' }}</p>
+          {% endif %}
+          {% if current_user.is_authenticated and current_user.is_verified and current_user.id != report.author_id %}
+            <details class="flag-details">
+              <summary>Report a suspicious listing</summary>
+              <form
+                method="post"
+                action="{{ url_for('reports.flag', report_id=report.id) }}"
+                class="stack-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>
+                  Why is this report suspicious?
+                  <textarea name="reason" required minlength="12" maxlength="1000" rows="3" placeholder="Explain your concern for the administrator..."></textarea>
+                </label>
+                <button class="btn btn-outline btn-block" type="submit">Send for review</button>
+              </form>
+            </details>
+          {% endif %}
+        </div>
+        <div class="sidebar-tip">
+          <strong>🔒 Your privacy matters</strong>
+          <p>Ownership evidence is only available to the claimant, finder and admin. Private messages aren't public.</p>
+        </div>
+      </aside>
+    </div>
+    {% if matches %}
+      <div class="detail-matches">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow dark-eyebrow">POSSIBLE CONNECTIONS</span>
+            <h2>Potential matches</h2>
+            <p>Items with similar category, title, location or date. Review details to confirm.</p>
+          </div>
+        </div>
+        <div class="cards-grid">
+          {% for candidate, score in matches %}
+            <div class="match-wrap">
+              <div class="match-score">
+                {{ score }}
+                % matching score
+              </div>
+              {{ report_card(candidate) }}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

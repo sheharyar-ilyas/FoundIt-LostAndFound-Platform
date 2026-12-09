@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% from '_components.html' import report_card %}
+{% block title %}Explore items{% endblock %}
+{% block content %}
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow dark-eyebrow">EXPLORE CAMPUS REPORTS</span>
+      <h1>Find what you're looking for</h1>
+      <p>Search lost and found items reported by your community.</p>
+    </div>
+  </section>
+  <div class="container content-spacing">
+    <form class="filter-panel" method="get" action="{{ url_for('reports.browse') }}">
+      <div class="filter-row filter-main">
+        <label>
+          Search by keyword
+          <input
+            type="search"
+            name="q"
+            placeholder="e.g. black wallet, earbuds..."
+            value="{{ params.get('q', '') }}">
+        </label>
+        <label>
+          Item type
+          <select name="kind">
+            <option value="">Lost &amp; Found</option>
+            <option value="lost" {% if params.get('kind') == 'lost' %}selected{% endif %}>Lost items</option>
+            <option value="found" {% if params.get('kind') == 'found' %}selected{% endif %}>Found items</option>
+          </select>
+        </label>
+        <label>
+          Category
+          <select name="category">
+            <option value="">All categories</option>
+            {% for category in categories %}
+              <option value="{{ category }}" {% if params.get('category') == category %}selected{% endif %}>
+                {{ category }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <div class="filter-row filter-extra">
+        <label>
+          Location
+          <input
+            name="location"
+            placeholder="Library, cafeteria..."
+            maxlength="100"
+            value="{{ params.get('location', '') }}">
+        </label>
+        <label>From date<input type="date" name="from" value="{{ params.get('from', '') }}"></label>
+        <label>To date<input type="date" name="to" value="{{ params.get('to', '') }}"></label>
+        <button class="btn btn-primary" type="submit">Apply filters</button>
+        <a class="btn btn-ghost" href="{{ url_for('reports.browse') }}">Clear</a>
+      </div>
+    </form>
+    <div class="list-heading">
+      <h2>{{ pagination.total }} item{{ '' if pagination.total == 1 else 's' }} found</h2>
+      <span>Most recent first</span>
+    </div>
+    <div class="cards-grid">
+      {% for report in reports %}
+        {{ report_card(report) }}
+      {% else %}
+        <div class="empty-state wide">
+          <div class="empty-icon">
+            ⌕
+          </div>
+          <h3>No matching reports</h3>
+          <p>Try a different keyword, location or date range.</p>
+          <a href="{{ url_for('reports.browse') }}" class="btn btn-outline">Reset filters</a>
+        </div>
+      {% endfor %}
+    </div>
+    {% if pagination.pages > 1 %}
+      <nav class="pagination" aria-label="Results pages">
+        {% if pagination.has_prev %}
+          <a class="btn btn-outline" href="{{ url_for('reports.browse', **dict(params, page=pagination.prev_num)) }}">
+            ← Previous
+          </a>
+        {% endif %}
+        <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+          <a class="btn btn-outline" href="{{ url_for('reports.browse', **dict(params, page=pagination.next_num)) }}">Next →</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  </div>
+{% endblock %}

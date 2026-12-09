@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from '_components.html' import report_card %}
+{% block title %}My reports{% endblock %}
+{% block content %}
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow dark-eyebrow">YOUR FINDIT DASHBOARD</span>
+      <div class="section-heading">
+        <div>
+          <h1>My reports</h1>
+          <p>Manage everything you've shared with the campus community.</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('reports.create') }}">+ Add a report</a>
+      </div>
+    </div>
+  </section>
+  <section class="container content-spacing">
+    <div class="cards-grid">
+      {% for report in reports %}
+        {{ report_card(report) }}
+      {% else %}
+        <div class="empty-state wide">
+          <div class="empty-icon">
+            ▤
+          </div>
+          <h3>You haven't posted anything yet</h3>
+          <p>Reporting an item is the first step toward bringing it home.</p>
+          <a class="btn btn-primary" href="{{ url_for('reports.create') }}">Create your first report</a>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

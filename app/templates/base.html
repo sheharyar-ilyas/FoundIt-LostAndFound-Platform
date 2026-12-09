@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="FindIt — campus lost and found reporting, matching and secure recovery.">
+    <title>{% block title %}FindIt{% endblock %} · FindIt Campus</title>
+    <link
+      rel="icon"
+      href="{{ url_for('static', filename='images/favicon.svg') }}"
+      type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-shell">
+        <a class="brand" href="{{ url_for('reports.home') }}" aria-label="FindIt home">
+          <span class="brand-icon">⌁</span>
+          <span>Find<span class="accent">It</span><small> CAMPUS</small></span>
+        </a>
+        <button
+          class="mobile-toggle"
+          aria-controls="primary-nav"
+          aria-expanded="false"
+          type="button"
+          aria-label="Toggle menu">
+          ☰
+        </button>
+        <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
+          <a href="{{ url_for('reports.browse') }}" class="nav-link">Explore items</a>
+          {% if current_user.is_authenticated and current_user.is_verified %}
+            <a href="{{ url_for('reports.mine') }}" class="nav-link">My reports</a>
+            <a href="{{ url_for('claims.mine') }}" class="nav-link">Claims</a>
+            <a href="{{ url_for('notifications.index') }}" class="nav-link">
+              Inbox
+              {% if unread_notifications %}<span class="count">{{ unread_notifications }}</span>{% endif %}
+            </a>
+            {% if current_user.is_admin %}
+              <a href="{{ url_for('admin.dashboard') }}" class="nav-link admin-link">Admin</a>
+            {% endif %}
+            <a class="btn btn-primary btn-small" href="{{ url_for('reports.create') }}">+ New report</a>
+            <form class="inline-form" action="{{ url_for('auth.logout') }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost btn-small" type="submit">Log out</button>
+            </form>
+          {% elif current_user.is_authenticated %}
+            <a class="nav-link" href="{{ url_for('auth.verify_notice') }}">Verify email</a>
+            <form class="inline-form" action="{{ url_for('auth.logout') }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost btn-small" type="submit">Log out</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="nav-link">Log in</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-small">Join FindIt</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+    <main id="main-content">
+      <div class="container flash-stack" aria-live="polite">
+        {% with flashes = get_flashed_messages(with_categories=true) %}
+          {% for type, message in flashes %}
+            <div class="flash flash-{{ type }}" role="status">
+              <span>{{ message }}</span>
+              <button class="flash-close" type="button" aria-label="Dismiss message">×</button>
+            </div>
+          {% endfor %}
+        {% endwith %}
+      </div>
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-flex">
+        <div>
+          <span class="footer-brand">FindIt</span>
+          <p>Lost something? There's a better way to find it.</p>
+        </div>
+        <div>
+          <span>Made for university communities</span>
+          <span class="footer-muted">Secure claims · Meaningful connections · Better reunions</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

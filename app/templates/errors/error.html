@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+  <section class="form-page container">
+    <div class="auth-panel center-text">
+      <div class="big-symbol">
+        {{ code }}
+      </div>
+      <h1>
+        {% if code == 404 %}
+          We couldn't find that page
+        {% elif code == 403 %}
+          Access restricted
+        {% elif code == 413 %}
+          Your upload is too large
+        {% else %}
+          Something went wrong
+        {% endif %}
+      </h1>
+      <p>{{ detail }}</p>
+      <a class="btn btn-primary" href="{{ url_for('reports.home') }}">Back to FindIt</a>
+    </div>
+  </section>
+{% endblock %}

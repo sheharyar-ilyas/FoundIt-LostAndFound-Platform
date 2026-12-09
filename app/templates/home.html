@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% from '_components.html' import report_card %}
+{% block title %}Lost and found, simplified{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          YOUR CAMPUS. YOUR COMMUNITY.
+        </div>
+        <h1>Lost something?<br><span class="accent-text">Let's find it.</span></h1>
+        <p class="hero-description">A smarter, safer way to reconnect with your belongings. Report lost items, discover what others found, and get things back where they belong.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-large" href="{{ url_for('reports.browse') }}">Explore lost &amp; found <span>↗</span></a>
+          <a class="btn btn-outline btn-large" href="{{ url_for('reports.create') }}">Report an item</a>
+        </div>
+        <div class="trust-points">
+          <span>✓ Campus focused</span>
+          <span>✓ Verified student accounts</span>
+          <span>✓ Private claims</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orb orb-one">
+        </div>
+        <div class="orb orb-two">
+        </div>
+        <div class="hero-visual-card visual-main">
+          <div class="visual-icon visual-icon-keys">
+            ⌕
+          </div>
+          <div>
+            <span class="visual-caption">ITEM FOUND</span>
+            <strong>Someone found it.</strong>
+            <small>Reconnecting our campus, one item at a time.</small>
+          </div>
+          <div class="visual-check">
+            ✓
+          </div>
+        </div>
+        <div class="hero-visual-card visual-mini">
+          <span class="mini-icon">✦</span>
+          <div>
+            <strong>A better way back</strong>
+            <small>Stay connected. Stay informed.</small>
+          </div>
+        </div>
+        <div class="decor-star star-a">
+          ✳
+        </div>
+        <div class="decor-star star-b">
+          ✳
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="stats-section">
+    <div class="container stats-grid">
+      <div>
+        <strong>{{ lost_count }}</strong>
+        <span>Lost items reported</span>
+      </div>
+      <div>
+        <strong>{{ found_count }}</strong>
+        <span>Found items shared</span>
+      </div>
+      <div>
+        <strong>{{ returned_count }}</strong>
+        <span>Items reunited</span>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow dark-eyebrow">THE LATEST ON CAMPUS</span>
+          <h2>Recently reported items</h2>
+          <p>Take a look — the next listing might be the one you're looking for.</p>
+        </div>
+        <a class="btn btn-outline" href="{{ url_for('reports.browse') }}">View all items ↗</a>
+      </div>
+      <div class="cards-grid">
+        {% for report in recent %}
+          {{ report_card(report) }}
+        {% else %}
+          <div class="empty-state wide">
+            <div class="empty-icon">
+              ⌕
+            </div>
+            <h3>No reports yet</h3>
+            <p>Be the first to make campus lost and found easier.</p>
+            <a class="btn btn-primary" href="{{ url_for('reports.create') }}">Create a report</a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  <section class="section how-section">
+    <div class="container">
+      <div class="section-heading centered">
+        <div>
+          <span class="eyebrow dark-eyebrow">THREE SIMPLE STEPS</span>
+          <h2>How FindIt works</h2>
+          <p>Everything you need to reunite with your belongings.</p>
+        </div>
+      </div>
+      <div class="steps-grid">
+        <article class="step">
+          <div class="step-number">
+            01
+          </div>
+          <div class="step-icon">
+            ▤
+          </div>
+          <h3>Report</h3>
+          <p>Post details of what you lost or found, including the location, date and an optional photo.</p>
+        </article>
+        <article class="step">
+          <div class="step-number">
+            02
+          </div>
+          <div class="step-icon">
+            ⌕
+          </div>
+          <h3>Discover</h3>
+          <p>Search reports and explore potential matches based on item details, dates and locations.</p>
+        </article>
+        <article class="step">
+          <div class="step-number">
+            03
+          </div>
+          <div class="step-icon">
+            ♡
+          </div>
+          <h3>Reconnect</h3>
+          <p>Submit a secure ownership claim, speak privately and receive an administrator's decision.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="container">
+    <div class="cta-panel">
+      <div>
+        <span class="eyebrow">A LITTLE HELP GOES A LONG WAY</span>
+        <h2>Found something on campus?</h2>
+        <p>Someone could be looking everywhere for it. Make their day.</p>
+      </div>
+      <a class="btn btn-white btn-large" href="{{ url_for('reports.create') }}">Share a found item ↗</a>
+    </div>
+  </section>
+{% endblock %}
